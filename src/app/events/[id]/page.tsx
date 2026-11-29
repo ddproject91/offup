@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getSupabasePublic } from "@/lib/supabasePublic";
 import {
-  CATEGORY_LABEL, fmtPeriod, fmtLocation, ddayInfo, posterClassFor, parseHashtags,
+  CATEGORY_LABEL, fmtPeriod, fmtLocation, ddayInfo, posterClassFor, parseHashtags, splitParagraphs,
   type EventRow,
 } from "@/lib/events";
 import Icons from "@/components/Icons";
@@ -63,7 +63,20 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
             {hashtags.length > 0 && (
               <p className="card-tags">{hashtags.map((t) => `#${t}`).join(" ")}</p>
             )}
-            {ev.intro && <p className="detail-intro">{ev.intro}</p>}
+            {ev.intro && (
+              <div className="detail-intro">
+                {splitParagraphs(ev.intro).map((para, i) => (
+                  <p key={i}>
+                    {para.split("\n").map((line, j, arr) => (
+                      <span key={j}>
+                        {line}
+                        {j < arr.length - 1 && <br />}
+                      </span>
+                    ))}
+                  </p>
+                ))}
+              </div>
+            )}
             {ev.source_url && (
               <a className="btn btn-accent" href={ev.source_url} target="_blank" rel="noopener noreferrer">
                 공식 정보 보러가기 →

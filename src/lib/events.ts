@@ -42,6 +42,17 @@ export interface EventRow {
   hashtags: string | null;
 }
 
+// Normalizes admin-authored free text into paragraphs: 2+ newlines (however many
+// blank lines were typed) become one paragraph break, single newlines stay as
+// line breaks within a paragraph.
+export function splitParagraphs(text: string): string[] {
+  return text
+    .trim()
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
 export function parseHashtags(raw: string | null): string[] {
   if (!raw) return [];
   return raw
