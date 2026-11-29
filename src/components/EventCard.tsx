@@ -1,4 +1,5 @@
 import { CATEGORY_LABEL, fmtPeriod, fmtLocation, parseHashtags, type EventRow } from "@/lib/events";
+import FavoriteButton from "@/components/favorites/FavoriteButton";
 
 export default function EventCard({
   ev,
@@ -21,8 +22,11 @@ export default function EventCard({
       />
       <div className="card-body">
         <div className="card-badges">
-          <span className="card-cat-badge">{CATEGORY_LABEL[ev.category]}</span>
-          <span className="card-dday-badge">{dday}</span>
+          <div className="card-badges-left">
+            <span className="card-cat-badge">{CATEGORY_LABEL[ev.category]}</span>
+            <span className="card-dday-badge">{dday}</span>
+          </div>
+          <FavoriteButton eventId={ev.id} />
         </div>
         <p className="card-period num">{fmtPeriod(ev.start_date, ev.end_date)}</p>
         <h3>{ev.title}</h3>

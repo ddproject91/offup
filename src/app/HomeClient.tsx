@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Icons from "@/components/Icons";
 import EventCard from "@/components/EventCard";
 import AuthHeaderActions from "@/components/auth/AuthHeaderActions";
+import FavoriteButton from "@/components/favorites/FavoriteButton";
 import {
   CATEGORY_LABEL, CATEGORY_OPTIONS, fmtPeriod, fmtLocation, ddayInfo, posterClassFor, parseHashtags,
   type EventRow,
@@ -197,7 +198,10 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
                     </div>
                   </div>
                   <div className="slide-content">
-                    <p className="slide-period">{fmtPeriod(ev.start_date, ev.end_date)}</p>
+                    <div className="slide-content-head">
+                      <p className="slide-period">{fmtPeriod(ev.start_date, ev.end_date)}</p>
+                      <FavoriteButton eventId={ev.id} />
+                    </div>
                     <h3 className="slide-title">{ev.title}</h3>
                     <p className="slide-loc">{fmtLocation(ev.sido, ev.sigungu, ev.place)}</p>
                     {parseHashtags(ev.hashtags).length > 0 && (
