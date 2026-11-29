@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import Icons from "@/components/Icons";
 import EventCard from "@/components/EventCard";
 import AuthHeaderActions from "@/components/auth/AuthHeaderActions";
@@ -188,25 +189,29 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
             <div className="carousel-track" ref={trackRef}>
               {heroSlides.map(({ ev, dday, posterClass }) => (
                 <div key={ev.id} className="slide">
-                  <div
-                    className={ev.image_url ? "slide-media poster" : `slide-media poster ${posterClass}`}
-                    style={ev.image_url ? { backgroundImage: `url('${ev.image_url}')` } : undefined}
-                  >
-                    <div className="poster-top">
-                      <span className="poster-tag">{CATEGORY_LABEL[ev.category]}</span>
-                      <span className="poster-dday">{dday}</span>
+                  <Link href={`/events/${ev.id}`}>
+                    <div
+                      className={ev.image_url ? "slide-media poster" : `slide-media poster ${posterClass}`}
+                      style={ev.image_url ? { backgroundImage: `url('${ev.image_url}')` } : undefined}
+                    >
+                      <div className="poster-top">
+                        <span className="poster-tag">{CATEGORY_LABEL[ev.category]}</span>
+                        <span className="poster-dday">{dday}</span>
+                      </div>
                     </div>
-                  </div>
+                  </Link>
                   <div className="slide-content">
                     <div className="slide-content-head">
                       <p className="slide-period">{fmtPeriod(ev.start_date, ev.end_date)}</p>
                       <FavoriteButton eventId={ev.id} />
                     </div>
-                    <h3 className="slide-title">{ev.title}</h3>
-                    <p className="slide-loc">{fmtLocation(ev.sido, ev.sigungu, ev.place)}</p>
-                    {parseHashtags(ev.hashtags).length > 0 && (
-                      <p className="slide-tags">{parseHashtags(ev.hashtags).map((t) => `#${t}`).join(" ")}</p>
-                    )}
+                    <Link href={`/events/${ev.id}`} className="slide-text-link">
+                      <h3 className="slide-title">{ev.title}</h3>
+                      <p className="slide-loc">{fmtLocation(ev.sido, ev.sigungu, ev.place)}</p>
+                      {parseHashtags(ev.hashtags).length > 0 && (
+                        <p className="slide-tags">{parseHashtags(ev.hashtags).map((t) => `#${t}`).join(" ")}</p>
+                      )}
+                    </Link>
                   </div>
                 </div>
               ))}
