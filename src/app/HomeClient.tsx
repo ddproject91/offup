@@ -189,7 +189,7 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
             <div className="carousel-track" ref={trackRef}>
               {heroSlides.map(({ ev, dday, posterClass }) => (
                 <div key={ev.id} className="slide">
-                  <Link href={`/events/${ev.id}`}>
+                  <Link href={`/events/${ev.id}`} className="slide-media-link">
                     <div
                       className={ev.image_url ? "slide-media poster" : `slide-media poster ${posterClass}`}
                       style={ev.image_url ? { backgroundImage: `url('${ev.image_url}')` } : undefined}
