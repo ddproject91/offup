@@ -127,6 +127,7 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     const dotsWrap = dotsRef.current;
     const counter = counterRef.current;
     if (!track || !dotsWrap || !counter) return;
+    const trackEl = track;
 
     const slides = Array.from(track.querySelectorAll<HTMLElement>(".slide"));
     const count = slides.length;
@@ -153,7 +154,11 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     }
     function goTo(i: number) {
       current = (i + count) % count;
-      slides[current].scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", inline: "center", block: "nearest" });
+      const slide = slides[current];
+      const trackRect = trackEl.getBoundingClientRect();
+      const slideRect = slide.getBoundingClientRect();
+      const delta = (slideRect.left + slideRect.width / 2) - (trackRect.left + trackRect.width / 2);
+      trackEl.scrollBy({ left: delta, behavior: reduceMotion ? "auto" : "smooth" });
       updateUI(current);
     }
 
