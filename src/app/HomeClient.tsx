@@ -15,29 +15,31 @@ import { fmtPostDate, fmtPeriodRange, type UpPost } from "@/lib/upPosts";
 const CAL_DOW = ["월", "화", "수", "목", "금", "토", "일"];
 
 interface CalCell {
+  date: Date;
   day: number;
   out: boolean;
-  today: boolean;
-  evt: boolean;
+}
+
+function dateKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function buildCalendarGrid(year: number, month: number): CalCell[] {
-  const today = new Date();
   const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const daysInPrevMonth = new Date(year, month, 0).getDate();
 
   const cells: CalCell[] = [];
-  for (let i = firstWeekday - 1; i >= 0; i--) {
-    cells.push({ day: daysInPrevMonth - i, out: true, today: false, evt: false });
+  for (let i = firstWeekday; i > 0; i--) {
+    const d = new Date(year, month, 1 - i);
+    cells.push({ date: d, day: d.getDate(), out: true });
   }
-  for (let d = 1; d <= daysInMonth; d++) {
-    const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === d;
-    cells.push({ day: d, out: false, today: isToday, evt: d % 6 === 2 });
+  for (let day = 1; day <= daysInMonth; day++) {
+    cells.push({ date: new Date(year, month, day), day, out: false });
   }
-  let nextDay = 1;
   while (cells.length % 7 !== 0) {
-    cells.push({ day: nextDay++, out: true, today: false, evt: false });
+    const last = cells[cells.length - 1].date;
+    const d = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1);
+    cells.push({ date: d, day: d.getDate(), out: true });
   }
   return cells;
 }
@@ -88,10 +90,32 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
   }, [live]);
 
   const [calDate, setCalDate] = useState(() => new Date());
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
   const calYear = calDate.getFullYear();
   const calMonth = calDate.getMonth();
   const calCells = useMemo(() => buildCalendarGrid(calYear, calMonth), [calYear, calMonth]);
   const shiftMonth = (delta: number) => setCalDate((d) => new Date(d.getFullYear(), d.getMonth() + delta, 1));
+
+  const eventsByDate = useMemo(() => {
+    const map = new Map<string, EventRow[]>();
+    for (const ev of events) {
+      if (!ev.start_date) continue;
+      const start = new Date(`${ev.start_date}T00:00:00`);
+      const end = ev.end_date ? new Date(`${ev.end_date}T00:00:00`) : start;
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) continue;
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const key = dateKey(d);
+        const list = map.get(key);
+        if (list) list.push(ev);
+        else map.set(key, [ev]);
+      }
+    }
+    return map;
+  }, [events]);
+
+  const todayKey = dateKey(new Date());
+  const selectedKey = dateKey(selectedDate);
+  const selectedEvents = eventsByDate.get(selectedKey) ?? [];
 
   const trackRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
@@ -380,47 +404,49 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
                 </div>
                 <div className="cal-grid">
                   {CAL_DOW.map((d) => <span key={d} className="cal-dow">{d}</span>)}
-                  {calCells.map((c, i) => (
-                    <span
-                      key={i}
-                      className={`cal-cell${c.out ? " out" : ""}${c.today ? " today" : ""}${!c.out && c.evt ? " evt" : ""}`}
-                    >
-                      {c.day}
-                    </span>
-                  ))}
+                  {calCells.map((c) => {
+                    const key = dateKey(c.date);
+                    const cls = `cal-cell${c.out ? " out" : ""}${key === todayKey ? " today" : ""}${key === selectedKey ? " selected" : ""}${!c.out && eventsByDate.has(key) ? " evt" : ""}`;
+                    if (c.out) return <span key={key} className={cls}>{c.day}</span>;
+                    return (
+                      <button type="button" key={key} className={cls} onClick={() => setSelectedDate(c.date)}>
+                        {c.day}
+                      </button>
+                    );
+                  })}
                 </div>
-                <p className="cal-note"><span className="dot" />찜한 행사가 있는 날 — 알림을 보내드려요</p>
+                <p className="cal-note"><span className="dot" />등록된 행사가 있는 날 — 클릭해서 확인하세요</p>
               </div>
             </div>
 
             <div className="phone">
               <div className="phone-frame">
                 <div className="phone-screen">
-                  <p className="phone-time">오늘 오전 9:00</p>
-                  <div className="notif">
-                    <div className="notif-icon"><svg viewBox="0 0 120 120"><use href="#cup" /></svg></div>
-                    <div className="notif-body">
-                      <p className="app">OFF UP</p>
-                      <p className="title">자라섬 재즈페스티벌 얼리버드 티켓 오늘 오픈</p>
-                      <p className="desc">경기 가평 · 관심 키워드 &ldquo;페스티벌&rdquo;</p>
+                  <p className="phone-time">
+                    {selectedDate.getMonth() + 1}월 {selectedDate.getDate()}일
+                    {selectedKey === todayKey ? " · 오늘" : ""} 등록된 행사
+                  </p>
+                  {selectedEvents.length === 0 ? (
+                    <div className="notif">
+                      <div className="notif-icon"><svg viewBox="0 0 120 120"><use href="#cup" /></svg></div>
+                      <div className="notif-body">
+                        <p className="app">OFF UP</p>
+                        <p className="title">이 날짜에 등록된 행사가 없어요</p>
+                        <p className="desc">달력에서 다른 날짜를 눌러보세요</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="notif">
-                    <div className="notif-icon"><svg viewBox="0 0 120 120"><use href="#cup" /></svg></div>
-                    <div className="notif-body">
-                      <p className="app">OFF UP</p>
-                      <p className="title">나이키 시즌오프 핫딜, 12시간 남았어요</p>
-                      <p className="desc">더현대 서울 · 관심 키워드 &ldquo;핫딜&rdquo;</p>
-                    </div>
-                  </div>
-                  <div className="notif">
-                    <div className="notif-icon"><svg viewBox="0 0 120 120"><use href="#cup" /></svg></div>
-                    <div className="notif-body">
-                      <p className="app">OFF UP</p>
-                      <p className="title">찜한 팝업, 오늘이 마지막 날이에요</p>
-                      <p className="desc">아더에러 × 카카오프렌즈 · 성수동 LCDC</p>
-                    </div>
-                  </div>
+                  ) : (
+                    selectedEvents.map((ev) => (
+                      <Link key={ev.id} href={`/events/${ev.id}`} className="notif">
+                        <div className="notif-icon"><svg viewBox="0 0 120 120"><use href="#cup" /></svg></div>
+                        <div className="notif-body">
+                          <p className="app">{CATEGORY_LABEL[ev.category]}</p>
+                          <p className="title">{ev.title}</p>
+                          <p className="desc">{fmtLocation(ev.sido, ev.sigungu, ev.place)}</p>
+                        </div>
+                      </Link>
+                    ))
+                  )}
                 </div>
               </div>
             </div>
