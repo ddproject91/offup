@@ -37,8 +37,7 @@ export default function EventsClient({ events }: { events: EventRow[] }) {
       <nav className="nav">
         <div className="wrap nav-row">
           <a href="/" className="brand">
-            <svg viewBox="0 0 120 120"><use href="#cup" /></svg>
-            OFF <span className="accent">UP</span>
+            <img src="/logo.png" alt="OFF UP" className="brand-logo" />
           </a>
           <AuthHeaderActions />
         </div>

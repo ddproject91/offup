@@ -59,8 +59,7 @@ export default function MyPage() {
       <nav className="nav">
         <div className="wrap nav-row">
           <a href="/" className="brand">
-            <svg viewBox="0 0 120 120"><use href="#cup" /></svg>
-            OFF <span className="accent">UP</span>
+            <img src="/logo.png" alt="OFF UP" className="brand-logo" />
           </a>
           <div className="nav-cta">
             <button type="button" className="btn btn-ghost" onClick={() => logout()}>로그아웃</button>

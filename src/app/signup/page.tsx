@@ -26,8 +26,7 @@ export default function SignupPage() {
       <Icons />
       <div className="wrap auth-wrap">
         <a href="/" className="brand">
-          <svg viewBox="0 0 120 120"><use href="#cup" /></svg>
-          OFF <span className="accent">UP</span>
+          <img src="/logo.png" alt="OFF UP" className="brand-logo" />
         </a>
         <h1>회원가입</h1>
         <p className="auth-lede">관심사를 등록하면, 놓치기 전에 알려드려요.</p>

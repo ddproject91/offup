@@ -25,8 +25,7 @@ export default function LoginPage() {
       <Icons />
       <div className="wrap auth-wrap">
         <a href="/" className="brand">
-          <svg viewBox="0 0 120 120"><use href="#cup" /></svg>
-          OFF <span className="accent">UP</span>
+          <img src="/logo.png" alt="OFF UP" className="brand-logo" />
         </a>
         <h1>로그인</h1>
 
