@@ -74,7 +74,7 @@ export default function ReviewsSection({ eventId }: { eventId: string }) {
       );
     setSaving(false);
     if (err) {
-      setError("후기 저장에 실패했어요. 다시 시도해주세요.");
+      setError("댓글 저장에 실패했어요. 다시 시도해주세요.");
       return;
     }
     await load();
@@ -92,7 +92,7 @@ export default function ReviewsSection({ eventId }: { eventId: string }) {
 
   return (
     <div className="reviews-section">
-      <h2 className="list-title">후기{reviews.length > 0 && ` (${reviews.length})`}</h2>
+      <h2 className="list-title">댓글{reviews.length > 0 && ` (${reviews.length})`}</h2>
 
       {user ? (
         <form className="review-form" onSubmit={handleSubmit}>
@@ -110,7 +110,7 @@ export default function ReviewsSection({ eventId }: { eventId: string }) {
           </div>
           <textarea
             className="review-textarea"
-            placeholder="다녀온 소감을 남겨주세요"
+            placeholder="이 행사에 대한 생각을 남겨주세요"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             maxLength={500}
@@ -118,7 +118,7 @@ export default function ReviewsSection({ eventId }: { eventId: string }) {
           <div className="review-form-foot">
             {myReview && (
               <button type="button" className="btn btn-ghost" onClick={handleDelete} disabled={saving}>
-                내 후기 삭제
+                내 댓글 삭제
               </button>
             )}
             <button
@@ -126,21 +126,21 @@ export default function ReviewsSection({ eventId }: { eventId: string }) {
               className="btn btn-accent"
               disabled={saving || !sentiment || !content.trim()}
             >
-              {myReview ? "후기 수정" : "후기 남기기"}
+              {myReview ? "댓글 수정" : "댓글 남기기"}
             </button>
           </div>
           {error && <p className="review-error">{error}</p>}
         </form>
       ) : (
         <p className="review-login-cta">
-          <a href="/login">로그인</a> 후 후기를 남길 수 있어요.
+          <a href="/login">로그인</a> 후 댓글을 남길 수 있어요.
         </p>
       )}
 
       {loading ? (
         <p className="feed-empty">불러오는 중...</p>
       ) : reviews.length === 0 ? (
-        <p className="feed-empty">아직 후기가 없어요. 첫 후기를 남겨보세요.</p>
+        <p className="feed-empty">아직 댓글이 없어요. 첫 댓글을 남겨보세요.</p>
       ) : (
         <ul className="review-list">
           {reviews.map((r) => (
