@@ -12,6 +12,36 @@ import {
 } from "@/lib/events";
 import { fmtPostDate, fmtPeriodRange, type UpPost } from "@/lib/upPosts";
 
+const CAL_DOW = ["월", "화", "수", "목", "금", "토", "일"];
+
+interface CalCell {
+  day: number;
+  out: boolean;
+  today: boolean;
+  evt: boolean;
+}
+
+function buildCalendarGrid(year: number, month: number): CalCell[] {
+  const today = new Date();
+  const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+  const cells: CalCell[] = [];
+  for (let i = firstWeekday - 1; i >= 0; i--) {
+    cells.push({ day: daysInPrevMonth - i, out: true, today: false, evt: false });
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === d;
+    cells.push({ day: d, out: false, today: isToday, evt: d % 6 === 2 });
+  }
+  let nextDay = 1;
+  while (cells.length % 7 !== 0) {
+    cells.push({ day: nextDay++, out: true, today: false, evt: false });
+  }
+  return cells;
+}
+
 function Countdown({ target }: { target: string }) {
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
 
@@ -56,6 +86,12 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
       .map((o) => ({ ...o, items: live.filter((x) => x.ev.category === o.value) }))
       .filter((s) => s.items.length > 0);
   }, [live]);
+
+  const [calDate, setCalDate] = useState(() => new Date());
+  const calYear = calDate.getFullYear();
+  const calMonth = calDate.getMonth();
+  const calCells = useMemo(() => buildCalendarGrid(calYear, calMonth), [calYear, calMonth]);
+  const shiftMonth = (delta: number) => setCalDate((d) => new Date(d.getFullYear(), d.getMonth() + delta, 1));
 
   const trackRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
@@ -335,14 +371,23 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
               </div>
 
               <div className="panel">
-                <div className="cal-head"><span>2026년 10월</span><span className="nav-btn num">‹ ›</span></div>
+                <div className="cal-head">
+                  <span>{calYear}년 {calMonth + 1}월</span>
+                  <span className="nav-btn num">
+                    <button type="button" onClick={() => shiftMonth(-1)} aria-label="이전 달">‹</button>
+                    <button type="button" onClick={() => shiftMonth(1)} aria-label="다음 달">›</button>
+                  </span>
+                </div>
                 <div className="cal-grid">
-                  <span className="cal-dow">월</span><span className="cal-dow">화</span><span className="cal-dow">수</span><span className="cal-dow">목</span><span className="cal-dow">금</span><span className="cal-dow">토</span><span className="cal-dow">일</span>
-                  <span className="cal-cell out">28</span><span className="cal-cell out">29</span><span className="cal-cell out">30</span><span className="cal-cell">1</span><span className="cal-cell">2</span><span className="cal-cell">3</span><span className="cal-cell">4</span>
-                  <span className="cal-cell">5</span><span className="cal-cell">6</span><span className="cal-cell">7</span><span className="cal-cell evt">8</span><span className="cal-cell evt">9</span><span className="cal-cell">10</span><span className="cal-cell">11</span>
-                  <span className="cal-cell evt">12</span><span className="cal-cell">13</span><span className="cal-cell evt">14</span><span className="cal-cell">15</span><span className="cal-cell">16</span><span className="cal-cell">17</span><span className="cal-cell">18</span>
-                  <span className="cal-cell">19</span><span className="cal-cell">20</span><span className="cal-cell evt">21</span><span className="cal-cell">22</span><span className="cal-cell">23</span><span className="cal-cell">24</span><span className="cal-cell">25</span>
-                  <span className="cal-cell">26</span><span className="cal-cell evt">27</span><span className="cal-cell evt">28</span><span className="cal-cell">29</span><span className="cal-cell">30</span><span className="cal-cell">31</span><span className="cal-cell out">1</span>
+                  {CAL_DOW.map((d) => <span key={d} className="cal-dow">{d}</span>)}
+                  {calCells.map((c, i) => (
+                    <span
+                      key={i}
+                      className={`cal-cell${c.out ? " out" : ""}${c.today ? " today" : ""}${!c.out && c.evt ? " evt" : ""}`}
+                    >
+                      {c.day}
+                    </span>
+                  ))}
                 </div>
                 <p className="cal-note"><span className="dot" />찜한 행사가 있는 날 — 알림을 보내드려요</p>
               </div>
