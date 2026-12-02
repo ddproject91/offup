@@ -7,6 +7,7 @@ import {
 import Icons from "@/components/Icons";
 import AuthHeaderActions from "@/components/auth/AuthHeaderActions";
 import FavoriteButton from "@/components/favorites/FavoriteButton";
+import ReviewsSection from "@/components/reviews/ReviewsSection";
 
 export const revalidate = 60;
 
@@ -84,6 +85,8 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
             )}
           </div>
         </div>
+
+        <ReviewsSection eventId={ev.id} />
       </div>
 
       <footer>
