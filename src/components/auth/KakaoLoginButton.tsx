@@ -1,20 +1,6 @@
-"use client";
-
-import { useState } from "react";
-import { useAuth } from "@/components/auth/AuthProvider";
-
 export default function KakaoLoginButton() {
-  const { loginWithKakao } = useAuth();
-  const [pending, setPending] = useState(false);
-
-  async function handleClick() {
-    setPending(true);
-    await loginWithKakao();
-    // 성공 시 카카오 인증 화면으로 리다이렉트되므로 pending 해제는 보통 불필요.
-  }
-
   return (
-    <button type="button" className="kakao-btn" onClick={handleClick} disabled={pending}>
+    <a href="/api/auth/kakao" className="kakao-btn">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
         <path
           fill="#000"
@@ -23,6 +9,6 @@ export default function KakaoLoginButton() {
         />
       </svg>
       카카오로 계속하기
-    </button>
+    </a>
   );
 }

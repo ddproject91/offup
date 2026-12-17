@@ -76,6 +76,7 @@ export default function LoginPage() {
           width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
           background: #FEE500; color: #000; border: none; border-radius: 10px; padding: 12px 16px;
           font-family: var(--font-body); font-size: 14px; font-weight: 700; cursor: pointer;
+          text-decoration: none; box-sizing: border-box;
         }
         .kakao-btn:hover { background: #FDD800; }
         .kakao-btn:disabled { opacity: 0.6; cursor: default; }

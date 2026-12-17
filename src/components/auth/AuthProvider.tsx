@@ -28,7 +28,6 @@ interface AuthContextValue {
   authError: string | null;
   login: (email: string, password: string) => Promise<boolean>;
   signup: (input: SignupInput) => Promise<boolean>;
-  loginWithKakao: () => Promise<void>;
   logout: () => void;
 }
 
@@ -116,21 +115,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [supabase],
   );
 
-  const loginWithKakao = useCallback(async () => {
-    setAuthError(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "kakao",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (error) setAuthError(error.message);
-  }, [supabase]);
-
   const logout = useCallback(() => {
     supabase.auth.signOut();
   }, [supabase]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, authError, login, signup, loginWithKakao, logout }}>
+    <AuthContext.Provider value={{ user, loading, authError, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );
