@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import KakaoLoginButton from "@/components/auth/KakaoLoginButton";
 import Icons from "@/components/Icons";
 
 export default function SignupPage() {
@@ -55,6 +56,9 @@ export default function SignupPage() {
             이미 계정이 있으신가요? <a href="/login">로그인</a>
           </p>
         </form>
+
+        <div className="auth-divider"><span>또는</span></div>
+        <KakaoLoginButton />
       </div>
 
       <style>{`
@@ -73,6 +77,15 @@ export default function SignupPage() {
         .auth-error { color: var(--accent-deep); font-size: 13px; margin: 0; }
         .auth-switch { text-align: center; font-size: 13px; color: var(--text-soft); margin: 4px 0 0; }
         .auth-switch a { color: var(--accent-deep); font-weight: 700; text-decoration: none; }
+        .auth-divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; color: var(--text-faint); font-size: 12.5px; }
+        .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+        .kakao-btn {
+          width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+          background: #FEE500; color: #000; border: none; border-radius: 10px; padding: 12px 16px;
+          font-family: var(--font-body); font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+        .kakao-btn:hover { background: #FDD800; }
+        .kakao-btn:disabled { opacity: 0.6; cursor: default; }
       `}</style>
     </div>
   );
