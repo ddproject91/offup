@@ -1,11 +1,11 @@
 :root {
-  --bg: #F2F2EF;
-  --surface: #FFFFFF;
-  --surface-2: #F5F5F2;
-  --line: #E1E1DD;
-  --text: #17181A;
-  --text-soft: #5B5D61;
-  --text-faint: #9A9C9F;
+  --bg: #0B0B0C;
+  --surface: #17181A;
+  --surface-2: #1F2023;
+  --line: #2A2B2E;
+  --text: #F2F2EF;
+  --text-soft: #B8B9BC;
+  --text-faint: #6E7074;
   --accent: #FF4A2B;
   --accent-deep: #E8380F;
   --accent-soft: #FFE2DA;
@@ -15,7 +15,7 @@
   --font-display: var(--font-anton), 'Arial Narrow', sans-serif;
   --font-body: var(--font-pretendard), 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --font-data: var(--font-pretendard), 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -40,7 +40,7 @@ button { font: inherit; }
 /* ---------- nav ---------- */
 .nav {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
-  background: rgba(242,242,239,0.88); backdrop-filter: blur(10px);
+  background: rgba(11,11,12,0.88); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
 .nav-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; padding-block: 14px 10px; }
@@ -305,10 +305,10 @@ button.cal-cell:hover { background: var(--surface-2); }
   background: #050506; border-radius: 34px; padding: 14px; border: 1px solid var(--line);
   box-shadow: 0 24px 48px rgba(0,0,0,0.45);
 }
-.phone-screen { background: var(--bg); border-radius: 22px; padding: 16px 12px 20px; min-height: 360px; }
+.phone-screen { background: var(--surface); border-radius: 22px; padding: 16px 12px 20px; min-height: 360px; }
 .phone-time { font-family: var(--font-data); font-size: 12px; color: var(--text-soft); text-align: center; margin-bottom: 14px; }
 .notif {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px;
   display: flex; gap: 10px; text-decoration: none; color: inherit;
 }
 a.notif:hover { border-color: var(--text-soft); }
