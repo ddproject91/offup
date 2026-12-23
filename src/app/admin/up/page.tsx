@@ -3,6 +3,8 @@ import type { UpPost } from "@/lib/upPosts";
 import { logoutAction } from "../login/actions";
 import UpPostsEditor from "./UpPostsEditor";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminUpPage() {
   const supabase = getSupabaseAdmin();
   let posts: UpPost[] = [];

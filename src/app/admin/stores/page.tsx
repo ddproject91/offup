@@ -3,6 +3,8 @@ import type { NewStoreRow } from "@/lib/newStores";
 import { logoutAction } from "../login/actions";
 import StoresEditor from "./StoresEditor";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminStoresPage() {
   const supabase = getSupabaseAdmin();
   let stores: NewStoreRow[] = [];

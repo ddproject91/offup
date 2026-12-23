@@ -3,6 +3,8 @@ import type { EventRow } from "@/lib/events";
 import { logoutAction } from "../login/actions";
 import EventsEditor from "./EventsEditor";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminEventsPage() {
   const supabase = getSupabaseAdmin();
   let events: EventRow[] = [];
