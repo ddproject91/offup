@@ -120,6 +120,8 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
   const trackRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
+  const prevBtnRef = useRef<HTMLButtonElement>(null);
+  const nextBtnRef = useRef<HTMLButtonElement>(null);
 
   // Carousel: autoplay + swipe-sync + dots (operates on the DOM after React renders the slides).
   useEffect(() => {
@@ -128,6 +130,8 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     const counter = counterRef.current;
     if (!track || !dotsWrap || !counter) return;
     const trackEl = track;
+    const prevBtn = prevBtnRef.current;
+    const nextBtn = nextBtnRef.current;
 
     const slides = Array.from(track.querySelectorAll<HTMLElement>(".slide"));
     const count = slides.length;
@@ -170,6 +174,11 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     }
     function stopAuto() { if (timer) clearInterval(timer); }
 
+    function handlePrevClick() { stopAuto(); goTo(current - 1); startAuto(); }
+    function handleNextClick() { stopAuto(); goTo(current + 1); startAuto(); }
+    prevBtn?.addEventListener("click", handlePrevClick);
+    nextBtn?.addEventListener("click", handleNextClick);
+
     track.addEventListener("pointerdown", stopAuto);
     track.addEventListener("pointerup", startAuto);
     track.addEventListener("mouseenter", stopAuto);
@@ -199,6 +208,8 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     return () => {
       stopAuto();
       track.removeEventListener("scroll", onScroll);
+      prevBtn?.removeEventListener("click", handlePrevClick);
+      nextBtn?.removeEventListener("click", handleNextClick);
     };
   }, [heroSlides.length]);
 
@@ -250,6 +261,16 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
           <p className="mode-hint">오프라인 행사는 OFF, 핫딜·설문·소식 같은 온라인 정보는 UP에서 확인하세요 — 오른쪽 위 스위치로 전환할 수 있어요.</p>
 
           <div className="hero-carousel">
+            <button type="button" className="carousel-arrow carousel-arrow-prev" ref={prevBtnRef} aria-label="이전 슬라이드">
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button type="button" className="carousel-arrow carousel-arrow-next" ref={nextBtnRef} aria-label="다음 슬라이드">
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
             <div className="carousel-track" ref={trackRef}>
               {heroSlides.map(({ ev, dday, posterClass }) => (
                 <div key={ev.id} className="slide">
