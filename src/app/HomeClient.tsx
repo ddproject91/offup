@@ -184,6 +184,42 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     track.addEventListener("mouseenter", stopAuto);
     track.addEventListener("mouseleave", startAuto);
 
+    // Mouse drag-to-scroll (touch already scrolls natively via scroll-snap).
+    let isDragging = false;
+    let dragMoved = false;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+
+    function handlePointerDown(e: PointerEvent) {
+      if (e.pointerType !== "mouse") return;
+      isDragging = true;
+      dragMoved = false;
+      dragStartX = e.clientX;
+      dragStartScroll = trackEl.scrollLeft;
+      trackEl.classList.add("dragging");
+    }
+    function handlePointerMove(e: PointerEvent) {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 4) dragMoved = true;
+      trackEl.scrollLeft = dragStartScroll - dx;
+    }
+    function handlePointerUpDrag() {
+      isDragging = false;
+      trackEl.classList.remove("dragging");
+    }
+    function handleClickCapture(e: MouseEvent) {
+      if (dragMoved) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+
+    track.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUpDrag);
+    track.addEventListener("click", handleClickCapture, true);
+
     let scrollTimeout: number;
     const onScroll = () => {
       clearTimeout(scrollTimeout);
@@ -210,6 +246,8 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
       track.removeEventListener("scroll", onScroll);
       prevBtn?.removeEventListener("click", handlePrevClick);
       nextBtn?.removeEventListener("click", handleNextClick);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUpDrag);
     };
   }, [heroSlides.length]);
 

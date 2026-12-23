@@ -148,11 +148,13 @@ button { font: inherit; }
 .carousel-arrow-next { right: -6px; }
 @media (max-width: 860px) { .carousel-arrow { display: none; } }
 .carousel-track {
-  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
+  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; cursor: grab;
   padding-block: 2px 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
   padding-inline: 4px; scroll-padding-inline: 4px;
 }
 .carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.carousel-track.dragging .slide { pointer-events: none; }
 .slide {
   flex: 0 0 min(320px, 72vw); scroll-snap-align: center; aspect-ratio: 2 / 3;
   display: flex; flex-direction: column; border-radius: 22px; overflow: hidden;
