@@ -26,9 +26,10 @@ export default async function AdminLoginPage({
 
       <style>{`
         .admin-login {
-          max-width: 360px; margin: 0 auto; min-height: 70vh;
+          max-width: 360px; margin: 0 auto; min-height: 100vh;
           display: flex; flex-direction: column; justify-content: center;
           padding: 24px; font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+          background: #F2F2EF; color-scheme: light;
         }
         .admin-login h1 { font-size: 20px; font-weight: 900; color: #17181A; margin: 0 0 4px; }
         .admin-login p { font-size: 13px; color: #5B5D61; margin: 0 0 24px; }

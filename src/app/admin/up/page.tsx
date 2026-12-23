@@ -37,7 +37,11 @@ export default async function AdminUpPage() {
       )}
 
       <style>{`
-        .admin-wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 80px; font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif; color: #17181A; }
+        .admin-wrap {
+          max-width: 980px; margin: 0 auto; padding: 24px 20px 80px; min-height: 100vh;
+          font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif; color: #17181A; background: #F2F2EF;
+          color-scheme: light;
+        }
         .admin-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 12px; }
         .admin-topbar h1 { font-size: 20px; font-weight: 900; margin: 0 0 4px; }
         .admin-nav-link { font-size: 12.5px; color: #5B5D61; text-decoration: none; }
