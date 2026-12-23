@@ -273,6 +273,7 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
           <a href="/" className="brand">
             <img src="/logo.png" alt="OFF UP" className="brand-logo" />
           </a>
+          <a href="/nearby" className="nav-nearby-link">내 주변</a>
           <div className="search-wrap">
             <svg viewBox="0 0 24 24"><use href="#search" /></svg>
             <input type="text" placeholder="지역, 행사 이름, 테마로 검색해보세요" />

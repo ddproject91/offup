@@ -96,6 +96,7 @@ export default function MyPage() {
           <a href="/" className="brand">
             <img src="/logo.png" alt="OFF UP" className="brand-logo" />
           </a>
+          <a href="/nearby" className="nav-nearby-link">내 주변</a>
           <div className="nav-cta">
             <button type="button" className="btn btn-ghost" onClick={() => logout()}>로그아웃</button>
           </div>

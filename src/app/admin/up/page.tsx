@@ -24,7 +24,10 @@ export default async function AdminUpPage() {
       <div className="admin-topbar">
         <div>
           <h1>OFF UP · UP 소식 관리</h1>
-          <a className="admin-nav-link" href="/admin/events">← 행사(OFF) 관리로</a>
+          <div className="admin-nav-links">
+            <a className="admin-nav-link" href="/admin/events">← 행사(OFF) 관리로</a>
+            <a className="admin-nav-link" href="/admin/stores">신규 매장 관리로 →</a>
+          </div>
         </div>
         <form action={logoutAction}>
           <button type="submit" className="logout-btn">로그아웃</button>
@@ -44,6 +47,7 @@ export default async function AdminUpPage() {
         }
         .admin-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 12px; }
         .admin-topbar h1 { font-size: 20px; font-weight: 900; margin: 0 0 4px; }
+        .admin-nav-links { display: flex; gap: 12px; flex-wrap: wrap; }
         .admin-nav-link { font-size: 12.5px; color: #5B5D61; text-decoration: none; }
         .admin-nav-link:hover { color: #17181A; }
         .logout-btn { background: none; border: 1px solid #E1E1DD; border-radius: 999px; padding: 8px 16px; font-size: 13px; cursor: pointer; }

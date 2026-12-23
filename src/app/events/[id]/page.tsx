@@ -37,6 +37,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
           <a href="/" className="brand">
             <img src="/logo.png" alt="OFF UP" className="brand-logo" />
           </a>
+          <a href="/nearby" className="nav-nearby-link">내 주변</a>
           <AuthHeaderActions />
         </div>
       </nav>
