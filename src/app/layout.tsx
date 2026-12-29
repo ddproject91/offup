@@ -32,6 +32,7 @@ export const metadata: Metadata = {
     images: ["/logo.png"],
   },
   verification: {
+    google: "xVSnYlN7SRUj2lG3jzKSPRcyMslZZZkYItyGNt3qodQ",
     other: { "naver-site-verification": "0ce8602de4e70aea08ce357e9285f62224f22b76" },
   },
 };
