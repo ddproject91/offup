@@ -31,6 +31,9 @@ export const metadata: Metadata = {
     description: "오프라인 팝업·축제·신규 브랜드 알림과 온라인 핫딜을 한 곳에 모은 플랫폼",
     images: ["/logo.png"],
   },
+  verification: {
+    other: { "naver-site-verification": "0ce8602de4e70aea08ce357e9285f62224f22b76" },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
