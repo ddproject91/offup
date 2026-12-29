@@ -20,8 +20,17 @@ const anton = Anton({
 });
 
 export const metadata: Metadata = {
-  title: "OFF UP",
+  metadataBase: new URL("https://offup.co.kr"),
+  title: { default: "OFF UP", template: "%s | OFF UP" },
   description: "오프라인 팝업·축제·신규 브랜드 알림과 온라인 핫딜을 한 곳에 모은 플랫폼",
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: "OFF UP",
+    title: "OFF UP",
+    description: "오프라인 팝업·축제·신규 브랜드 알림과 온라인 핫딜을 한 곳에 모은 플랫폼",
+    images: ["/logo.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
