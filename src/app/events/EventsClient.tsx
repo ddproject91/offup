@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Icons from "@/components/Icons";
+import Nav from "@/components/Nav";
 import EventCard from "@/components/EventCard";
-import AuthHeaderActions from "@/components/auth/AuthHeaderActions";
 import {
   CATEGORY_OPTIONS, ddayInfo, posterClassFor,
   type EventRow,
@@ -34,15 +34,7 @@ export default function EventsClient({ events }: { events: EventRow[] }) {
     <>
       <Icons />
 
-      <nav className="nav">
-        <div className="wrap nav-row">
-          <a href="/" className="brand">
-            <img src="/logo.png" alt="OFF UP" className="brand-logo" />
-          </a>
-          <a href="/nearby" className="nav-nearby-link">내 주변</a>
-          <AuthHeaderActions />
-        </div>
-      </nav>
+      <Nav active="events" />
 
       <div className="wrap">
         <section className="section">

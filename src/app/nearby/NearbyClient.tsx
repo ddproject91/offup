@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import AuthHeaderActions from "@/components/auth/AuthHeaderActions";
+import Icons from "@/components/Icons";
+import Nav from "@/components/Nav";
 import { distanceKm, fmtDistance, fmtOpenedDate, type NewStoreRow } from "@/lib/newStores";
 
 const RADIUS_OPTIONS = [1, 3, 5, 10];
@@ -116,15 +117,8 @@ export default function NearbyClient({ stores }: { stores: NewStoreRow[] }) {
 
   return (
     <div>
-      <nav className="nav">
-        <div className="wrap nav-row">
-          <a href="/" className="brand">
-            <img src="/logo.png" alt="OFF UP" className="brand-logo" />
-          </a>
-          <a href="/nearby" className="nav-nearby-link on">내 주변</a>
-          <AuthHeaderActions />
-        </div>
-      </nav>
+      <Icons />
+      <Nav active="nearby" />
 
       <div className="wrap nearby-wrap">
         <p className="section-label">NEARBY</p>
@@ -183,7 +177,6 @@ export default function NearbyClient({ stores }: { stores: NewStoreRow[] }) {
       </div>
 
       <style>{`
-        .nav-nearby-link.on { color: var(--text); }
         .nearby-wrap { padding-block: 28px 80px; }
         .nearby-wrap h1 { font-size: 26px; margin: 4px 0 8px; }
         .nearby-wrap .lede { color: var(--text-soft); margin-bottom: 20px; }

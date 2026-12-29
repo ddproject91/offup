@@ -5,7 +5,7 @@ import {
   type EventRow,
 } from "@/lib/events";
 import Icons from "@/components/Icons";
-import AuthHeaderActions from "@/components/auth/AuthHeaderActions";
+import Nav from "@/components/Nav";
 import FavoriteButton from "@/components/favorites/FavoriteButton";
 import ReviewsSection from "@/components/reviews/ReviewsSection";
 
@@ -32,15 +32,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
     <>
       <Icons />
 
-      <nav className="nav">
-        <div className="wrap nav-row">
-          <a href="/" className="brand">
-            <img src="/logo.png" alt="OFF UP" className="brand-logo" />
-          </a>
-          <a href="/nearby" className="nav-nearby-link">내 주변</a>
-          <AuthHeaderActions />
-        </div>
-      </nav>
+      <Nav active="events" />
 
       <div className="wrap detail-wrap">
         <a href="/events" className="back-link">← 전체 행사 보기</a>

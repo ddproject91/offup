@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import Icons from "@/components/Icons";
+import Nav from "@/components/Nav";
 import EventCard from "@/components/EventCard";
-import AuthHeaderActions from "@/components/auth/AuthHeaderActions";
 import FavoriteButton from "@/components/favorites/FavoriteButton";
 import {
   CATEGORY_LABEL, CATEGORY_OPTIONS, fmtPeriod, fmtLocation, ddayInfo, posterClassFor, parseHashtags,
@@ -309,24 +309,7 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     <>
       <Icons />
 
-      <nav className="nav">
-        <div className="wrap nav-row">
-          <a href="/" className="brand">
-            <img src="/logo.png" alt="OFF UP" className="brand-logo" />
-          </a>
-          <a href="/nearby" className="nav-nearby-link">내 주변</a>
-          <div className="search-wrap">
-            <svg viewBox="0 0 24 24"><use href="#search" /></svg>
-            <input type="text" placeholder="지역, 행사 이름, 테마로 검색해보세요" />
-          </div>
-          <AuthHeaderActions />
-          <div className="mode-switch mode-switch-nav" data-active="off">
-            <span className="mode-thumb" />
-            <button className="mode-btn on" data-mode="off" onClick={() => handleModeClick("off")}>OFF</button>
-            <button className="mode-btn" data-mode="up" onClick={() => handleModeClick("up")}>UP</button>
-          </div>
-        </div>
-      </nav>
+      <Nav />
 
       <div className="wrap">
         <section className="hero">
@@ -338,7 +321,14 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
             <a className="btn btn-ghost" href="#off">행사 둘러보기</a>
           </div>
 
-          <p className="mode-hint">오프라인 행사는 OFF, 핫딜·설문·소식 같은 온라인 정보는 UP에서 확인하세요 — 오른쪽 위 스위치로 전환할 수 있어요.</p>
+          <div className="hero-mode-row">
+            <div className="mode-switch" data-active="off">
+              <span className="mode-thumb" />
+              <button className="mode-btn on" data-mode="off" onClick={() => handleModeClick("off")}>OFF</button>
+              <button className="mode-btn" data-mode="up" onClick={() => handleModeClick("up")}>UP</button>
+            </div>
+            <p className="mode-hint">오프라인 행사는 OFF, 핫딜·설문·소식 같은 온라인 정보는 UP에서 확인하세요 — 스위치로 전환할 수 있어요.</p>
+          </div>
 
           <div className="hero-carousel">
             <button type="button" className="carousel-arrow carousel-arrow-prev" ref={prevBtnRef} aria-label="이전 슬라이드">

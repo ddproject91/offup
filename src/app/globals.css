@@ -55,9 +55,10 @@ button { font: inherit; }
 }
 .search-wrap input::placeholder { color: var(--text-faint); }
 .search-wrap input:focus { outline: none; border-color: var(--accent); }
-.nav-nearby-link { font-size: 13.5px; font-weight: 700; color: var(--text-soft); text-decoration: none; flex: none; }
-.nav-nearby-link:hover { color: var(--text); }
-.nav-cta { display: flex; gap: 8px; flex: none; margin-left: auto; }
+.nav-links { display: flex; align-items: center; gap: 20px; flex: none; margin-left: auto; }
+.nav-link { font-size: 13.5px; font-weight: 700; color: var(--text-soft); text-decoration: none; white-space: nowrap; }
+.nav-link:hover { color: var(--text); }
+.nav-link.on { color: var(--accent); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
@@ -70,12 +71,10 @@ button { font: inherit; }
 .btn-accent:hover { background: var(--accent-deep); }
 .btn-light { background: var(--text); color: var(--bg); }
 .btn-light:hover { background: #DADAD8; }
-@media (max-width: 640px) { .nav-cta .btn-ghost { display: none; } }
 @media (max-width: 680px) {
   .nav-row { flex-wrap: wrap; }
   .nav-row .search-wrap { order: 3; flex-basis: 100%; max-width: none; }
-  .nav-row .nav-cta { display: none; }
-  .mode-switch-nav { order: 2; margin-left: auto; }
+  .nav-links { gap: 14px; }
 }
 
 .nav-chips { display: flex; gap: 8px; overflow-x: auto; padding-block: 2px 12px; scrollbar-width: none; }
@@ -424,8 +423,6 @@ footer p { font-size: 12px; color: var(--text-faint); }
 }
 .mode-btn.on { color: var(--ink-on-bright); }
 
-.mode-hint { font-size: 12.5px; color: var(--text-faint); margin: 22px 0 8px; }
-
-.mode-switch-nav { flex: none; margin-left: auto; }
-.mode-switch-nav .mode-btn { width: 76px; padding-block: 7px; font-size: 12.5px; }
-@media (max-width: 640px) { .mode-switch-nav { margin-left: 0; } }
+.mode-hint { font-size: 12.5px; color: var(--text-faint); margin: 0 0 8px; }
+.hero-mode-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 22px 0 8px; }
+.hero-mode-row .mode-hint { margin: 0; }

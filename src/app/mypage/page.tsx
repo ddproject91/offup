@@ -7,6 +7,7 @@ import { useFavorites } from "@/components/favorites/FavoritesProvider";
 import { createClient } from "@/lib/supabase/client";
 import EventCard from "@/components/EventCard";
 import Icons from "@/components/Icons";
+import Nav from "@/components/Nav";
 import { ddayInfo, posterClassFor, type EventRow } from "@/lib/events";
 import { SENTIMENT_LABEL, fmtReviewDate, type ReviewRow } from "@/lib/reviews";
 
@@ -91,22 +92,17 @@ export default function MyPage() {
   return (
     <div className="mypage">
       <Icons />
-      <nav className="nav">
-        <div className="wrap nav-row">
-          <a href="/" className="brand">
-            <img src="/logo.png" alt="OFF UP" className="brand-logo" />
-          </a>
-          <a href="/nearby" className="nav-nearby-link">내 주변</a>
-          <div className="nav-cta">
-            <button type="button" className="btn btn-ghost" onClick={() => logout()}>로그아웃</button>
-          </div>
-        </div>
-      </nav>
+      <Nav active="mypage" />
 
       <div className="wrap mypage-wrap">
-        <p className="section-label">MY</p>
-        <h1>{user.nickname || user.email}님, 반가워요</h1>
-        <p className="lede">찜한 행사와 내가 쓴 댓글을 모아봤어요.</p>
+        <div className="mypage-head">
+          <div>
+            <p className="section-label">MY</p>
+            <h1>{user.nickname || user.email}님, 반가워요</h1>
+            <p className="lede">찜한 행사와 내가 쓴 댓글을 모아봤어요.</p>
+          </div>
+          <button type="button" className="btn btn-ghost" onClick={() => logout()}>로그아웃</button>
+        </div>
 
         <h2 className="list-title">찜한 행사 ({live.length})</h2>
         {favLoading || eventsLoading ? (
@@ -148,6 +144,7 @@ export default function MyPage() {
 
       <style>{`
         .mypage-wrap { padding-block: 48px 100px; }
+        .mypage-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
         .mypage-wrap h1 { font-size: 26px; margin: 8px 0 12px; }
         .mypage-wrap .lede { font-size: 14px; color: var(--text-soft); margin-bottom: 36px; }
         .mypage-wrap .list-title { font-size: 16px; font-weight: 900; margin: 0 0 16px; }
