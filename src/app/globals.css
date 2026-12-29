@@ -178,6 +178,42 @@ button { font: inherit; }
 .dot.on { background: var(--accent); width: 20px; border-radius: 4px; transition: width .2s ease; }
 .carousel-counter { font-family: var(--font-data); font-size: 11.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 
+.carousel-pause-btn {
+  width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
+  color: var(--text-soft); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.carousel-pause-btn:hover { color: var(--text); }
+.carousel-pause-btn .icon-play { display: none; }
+.carousel-pause-btn.paused .icon-pause { display: none; }
+.carousel-pause-btn.paused .icon-play { display: block; }
+
+/* ---------- up hero carousel (세일 배너) ---------- */
+.up-hero-carousel .carousel-arrow { top: 50%; }
+.up-slide {
+  flex: 0 0 min(640px, 88vw); scroll-snap-align: center; aspect-ratio: 21 / 9;
+  border-radius: 22px; overflow: hidden; position: relative; background: var(--surface-2);
+}
+.up-slide-media {
+  display: block; width: 100%; height: 100%; position: relative;
+  background-size: cover; background-position: center; color: inherit; text-decoration: none;
+}
+.up-slide-tag {
+  position: absolute; top: 14px; left: 14px; z-index: 1;
+  font-size: 11px; font-weight: 700; color: #fff; background: rgba(255,255,255,0.2); backdrop-filter: blur(6px);
+  padding: 4px 10px; border-radius: 999px;
+}
+.up-slide-overlay {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 22px 20px;
+  background: linear-gradient(180deg, rgba(11,11,12,0) 0%, rgba(11,11,12,0.82) 65%);
+}
+.up-slide-overlay .countdown {
+  display: inline-block; background: none; padding: 0; margin-bottom: 8px;
+  color: var(--spark); font-size: 13.5px; font-weight: 800;
+}
+.up-slide-title { font-size: clamp(18px, 2.4vw, 26px); font-weight: 900; margin: 0 0 4px; color: #fff; }
+.up-slide-desc { font-size: 13px; color: rgba(255,255,255,0.85); margin: 0; }
+@media (max-width: 640px) { .up-slide { aspect-ratio: 4 / 3; } }
+
 /* ---------- section shell ---------- */
 .section { padding-block: 48px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }

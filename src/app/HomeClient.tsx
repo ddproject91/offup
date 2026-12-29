@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import Icons from "@/components/Icons";
 import EventCard from "@/components/EventCard";
@@ -71,59 +71,22 @@ function Countdown({ target }: { target: string }) {
   return <span className="countdown num">{text} 남음</span>;
 }
 
-export default function HomeClient({ events, upPosts }: { events: EventRow[]; upPosts: UpPost[] }) {
-  const live = useMemo(() => {
-    return events
-      .map((ev, i) => ({ ev, dday: ddayInfo(ev.start_date, ev.end_date), posterClass: posterClassFor(i) }))
-      .filter((x): x is { ev: EventRow; dday: string; posterClass: string } => x.dday !== null);
-  }, [events]);
-
-  const heroSlides = useMemo(() => {
-    const featured = live.filter((x) => x.ev.featured);
-    return featured.length ? featured : live;
-  }, [live]);
-
-  const sections = useMemo(() => {
-    return CATEGORY_OPTIONS
-      .map((o) => ({ ...o, items: live.filter((x) => x.ev.category === o.value) }))
-      .filter((s) => s.items.length > 0);
-  }, [live]);
-
-  const [calDate, setCalDate] = useState(() => new Date());
-  const [selectedDate, setSelectedDate] = useState(() => new Date());
-  const calYear = calDate.getFullYear();
-  const calMonth = calDate.getMonth();
-  const calCells = useMemo(() => buildCalendarGrid(calYear, calMonth), [calYear, calMonth]);
-  const shiftMonth = (delta: number) => setCalDate((d) => new Date(d.getFullYear(), d.getMonth() + delta, 1));
-
-  const eventsByDate = useMemo(() => {
-    const map = new Map<string, EventRow[]>();
-    for (const ev of events) {
-      if (!ev.start_date) continue;
-      const start = new Date(`${ev.start_date}T00:00:00`);
-      const end = ev.end_date ? new Date(`${ev.end_date}T00:00:00`) : start;
-      if (isNaN(start.getTime()) || isNaN(end.getTime())) continue;
-      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-        const key = dateKey(d);
-        const list = map.get(key);
-        if (list) list.push(ev);
-        else map.set(key, [ev]);
-      }
-    }
-    return map;
-  }, [events]);
-
-  const todayKey = dateKey(new Date());
-  const selectedKey = dateKey(selectedDate);
-  const selectedEvents = eventsByDate.get(selectedKey) ?? [];
-
-  const trackRef = useRef<HTMLDivElement>(null);
-  const dotsRef = useRef<HTMLDivElement>(null);
-  const counterRef = useRef<HTMLSpanElement>(null);
-  const prevBtnRef = useRef<HTMLButtonElement>(null);
-  const nextBtnRef = useRef<HTMLButtonElement>(null);
-
-  // Carousel: autoplay + swipe-sync + dots (operates on the DOM after React renders the slides).
+/**
+ * 자동재생 + 양옆 화살표 + 마우스 드래그 스크롤 + 점 인디케이터를 갖춘 가로 캐러셀 동작.
+ * OFF 히어로 배너와 UP 세일 배너 둘 다 이 로직을 그대로 공유한다 — 슬라이드는
+ * trackRef의 직계 자식 엘리먼트면 어떤 마크업이든 상관없다.
+ */
+function useCarousel({
+  trackRef, dotsRef, counterRef, prevBtnRef, nextBtnRef, pauseBtnRef, slideCount,
+}: {
+  trackRef: RefObject<HTMLDivElement | null>;
+  dotsRef: RefObject<HTMLDivElement | null>;
+  counterRef: RefObject<HTMLSpanElement | null>;
+  prevBtnRef: RefObject<HTMLButtonElement | null>;
+  nextBtnRef: RefObject<HTMLButtonElement | null>;
+  pauseBtnRef?: RefObject<HTMLButtonElement | null>;
+  slideCount: number;
+}) {
   useEffect(() => {
     const track = trackRef.current;
     const dotsWrap = dotsRef.current;
@@ -132,8 +95,9 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     const trackEl = track;
     const prevBtn = prevBtnRef.current;
     const nextBtn = nextBtnRef.current;
+    const pauseBtn = pauseBtnRef?.current ?? null;
 
-    const slides = Array.from(track.querySelectorAll<HTMLElement>(".slide"));
+    const slides = Array.from(track.children) as HTMLElement[];
     const count = slides.length;
     if (!count) return;
     let current = 0;
@@ -167,8 +131,9 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     }
 
     let timer: number | null = null;
+    let userPaused = false;
     function startAuto() {
-      if (reduceMotion) return;
+      if (reduceMotion || userPaused) return;
       if (timer) clearInterval(timer);
       timer = window.setInterval(() => goTo(current + 1), 4500);
     }
@@ -178,6 +143,13 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     function handleNextClick() { stopAuto(); goTo(current + 1); startAuto(); }
     prevBtn?.addEventListener("click", handlePrevClick);
     nextBtn?.addEventListener("click", handleNextClick);
+
+    function handlePauseClick() {
+      userPaused = !userPaused;
+      pauseBtn?.classList.toggle("paused", userPaused);
+      if (userPaused) stopAuto(); else startAuto();
+    }
+    pauseBtn?.addEventListener("click", handlePauseClick);
 
     track.addEventListener("pointerdown", stopAuto);
     track.addEventListener("pointerup", startAuto);
@@ -246,10 +218,79 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
       track.removeEventListener("scroll", onScroll);
       prevBtn?.removeEventListener("click", handlePrevClick);
       nextBtn?.removeEventListener("click", handleNextClick);
+      pauseBtn?.removeEventListener("click", handlePauseClick);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUpDrag);
     };
-  }, [heroSlides.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slideCount]);
+}
+
+export default function HomeClient({ events, upPosts }: { events: EventRow[]; upPosts: UpPost[] }) {
+  const live = useMemo(() => {
+    return events
+      .map((ev, i) => ({ ev, dday: ddayInfo(ev.start_date, ev.end_date), posterClass: posterClassFor(i) }))
+      .filter((x): x is { ev: EventRow; dday: string; posterClass: string } => x.dday !== null);
+  }, [events]);
+
+  const heroSlides = useMemo(() => {
+    const featured = live.filter((x) => x.ev.featured);
+    return featured.length ? featured : live;
+  }, [live]);
+
+  const sections = useMemo(() => {
+    return CATEGORY_OPTIONS
+      .map((o) => ({ ...o, items: live.filter((x) => x.ev.category === o.value) }))
+      .filter((s) => s.items.length > 0);
+  }, [live]);
+
+  const [calDate, setCalDate] = useState(() => new Date());
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const calYear = calDate.getFullYear();
+  const calMonth = calDate.getMonth();
+  const calCells = useMemo(() => buildCalendarGrid(calYear, calMonth), [calYear, calMonth]);
+  const shiftMonth = (delta: number) => setCalDate((d) => new Date(d.getFullYear(), d.getMonth() + delta, 1));
+
+  const eventsByDate = useMemo(() => {
+    const map = new Map<string, EventRow[]>();
+    for (const ev of events) {
+      if (!ev.start_date) continue;
+      const start = new Date(`${ev.start_date}T00:00:00`);
+      const end = ev.end_date ? new Date(`${ev.end_date}T00:00:00`) : start;
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) continue;
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const key = dateKey(d);
+        const list = map.get(key);
+        if (list) list.push(ev);
+        else map.set(key, [ev]);
+      }
+    }
+    return map;
+  }, [events]);
+
+  const todayKey = dateKey(new Date());
+  const selectedKey = dateKey(selectedDate);
+  const selectedEvents = eventsByDate.get(selectedKey) ?? [];
+
+  const trackRef = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
+  const prevBtnRef = useRef<HTMLButtonElement>(null);
+  const nextBtnRef = useRef<HTMLButtonElement>(null);
+  useCarousel({ trackRef, dotsRef, counterRef, prevBtnRef, nextBtnRef, slideCount: heroSlides.length });
+
+  const upHeroSlides = useMemo(() => upPosts.filter((p) => p.image_url), [upPosts]);
+  const upTrackRef = useRef<HTMLDivElement>(null);
+  const upDotsRef = useRef<HTMLDivElement>(null);
+  const upCounterRef = useRef<HTMLSpanElement>(null);
+  const upPrevBtnRef = useRef<HTMLButtonElement>(null);
+  const upNextBtnRef = useRef<HTMLButtonElement>(null);
+  const upPauseBtnRef = useRef<HTMLButtonElement>(null);
+  useCarousel({
+    trackRef: upTrackRef, dotsRef: upDotsRef, counterRef: upCounterRef,
+    prevBtnRef: upPrevBtnRef, nextBtnRef: upNextBtnRef, pauseBtnRef: upPauseBtnRef,
+    slideCount: upHeroSlides.length,
+  });
 
   function handleModeClick(mode: "off" | "up") {
     document.querySelectorAll<HTMLElement>(".mode-switch").forEach((sw) => {
@@ -392,6 +433,65 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
               <h2 className="section-title">온라인에서 바로</h2>
             </div>
           </div>
+
+          {upHeroSlides.length > 0 && (
+            <div className="hero-carousel up-hero-carousel">
+              <button type="button" className="carousel-arrow carousel-arrow-prev" ref={upPrevBtnRef} aria-label="이전 슬라이드">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <button type="button" className="carousel-arrow carousel-arrow-next" ref={upNextBtnRef} aria-label="다음 슬라이드">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <div className="carousel-track up-carousel-track" ref={upTrackRef}>
+                {upHeroSlides.map((p) => (
+                  <div key={p.id} className="up-slide">
+                    {p.link_url ? (
+                      <a
+                        href={p.link_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="up-slide-media"
+                        style={{ backgroundImage: `url('${p.image_url}')` }}
+                      >
+                        {p.tag && <span className="up-slide-tag">{p.tag}</span>}
+                        <div className="up-slide-overlay">
+                          {p.ends_at && <Countdown target={p.ends_at} />}
+                          <h3 className="up-slide-title">{p.title}</h3>
+                          {p.description && <p className="up-slide-desc">{p.description}</p>}
+                        </div>
+                      </a>
+                    ) : (
+                      <div className="up-slide-media" style={{ backgroundImage: `url('${p.image_url}')` }}>
+                        {p.tag && <span className="up-slide-tag">{p.tag}</span>}
+                        <div className="up-slide-overlay">
+                          {p.ends_at && <Countdown target={p.ends_at} />}
+                          <h3 className="up-slide-title">{p.title}</h3>
+                          {p.description && <p className="up-slide-desc">{p.description}</p>}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <div className="carousel-nav">
+                <button type="button" className="carousel-pause-btn" ref={upPauseBtnRef} aria-label="자동재생 일시정지/재생">
+                  <svg viewBox="0 0 24 24" width="14" height="14" className="icon-pause">
+                    <rect x="6" y="5" width="4" height="14" fill="currentColor" />
+                    <rect x="14" y="5" width="4" height="14" fill="currentColor" />
+                  </svg>
+                  <svg viewBox="0 0 24 24" width="14" height="14" className="icon-play">
+                    <path d="M7 5l12 7-12 7z" fill="currentColor" />
+                  </svg>
+                </button>
+                <div className="dots" ref={upDotsRef} />
+                <span className="carousel-counter" ref={upCounterRef}>01 / {String(upHeroSlides.length).padStart(2, "0")}</span>
+              </div>
+            </div>
+          )}
 
           <div className="timesale">
             <div className="up-subhead" style={{ marginTop: 0 }}>
