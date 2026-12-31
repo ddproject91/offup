@@ -244,6 +244,8 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
       .filter((s) => s.items.length > 0);
   }, [live]);
 
+  const [mode, setMode] = useState<"off" | "up">("off");
+
   const [calDate, setCalDate] = useState(() => new Date());
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const calYear = calDate.getFullYear();
@@ -292,24 +294,11 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
     slideCount: upHeroSlides.length,
   });
 
-  function handleModeClick(mode: "off" | "up") {
-    document.querySelectorAll<HTMLElement>(".mode-switch").forEach((sw) => {
-      sw.dataset.active = mode;
-      sw.querySelectorAll<HTMLButtonElement>(".mode-btn").forEach((btn) => {
-        btn.classList.toggle("on", btn.dataset.mode === mode);
-      });
-    });
-    const off = document.getElementById("off");
-    const up = document.getElementById("up");
-    if (off) off.hidden = mode !== "off";
-    if (up) up.hidden = mode !== "up";
-  }
-
   return (
     <>
       <Icons />
 
-      <Nav />
+      <Nav mode={mode} onModeChange={setMode} />
 
       <div className="wrap">
         <section className="hero">
@@ -321,14 +310,7 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
             <a className="btn btn-ghost" href="#off">행사 둘러보기</a>
           </div>
 
-          <div className="hero-mode-row">
-            <div className="mode-switch" data-active="off">
-              <span className="mode-thumb" />
-              <button className="mode-btn on" data-mode="off" onClick={() => handleModeClick("off")}>OFF</button>
-              <button className="mode-btn" data-mode="up" onClick={() => handleModeClick("up")}>UP</button>
-            </div>
-            <p className="mode-hint">오프라인 행사는 OFF, 핫딜·설문·소식 같은 온라인 정보는 UP에서 확인하세요 — 스위치로 전환할 수 있어요.</p>
-          </div>
+          <p className="mode-hint">오프라인 행사는 OFF, 핫딜·설문·소식 같은 온라인 정보는 UP에서 확인하세요 — 상단 스위치로 전환할 수 있어요.</p>
 
           <div className="hero-carousel">
             <button type="button" className="carousel-arrow carousel-arrow-prev" ref={prevBtnRef} aria-label="이전 슬라이드">
@@ -386,7 +368,7 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
           <p className="stats-note">* 가입 회원·누적 알림 수치는 데모용 가상 데이터입니다.</p>
         </section>
 
-        <section className="section" id="off">
+        <section className="section" id="off" hidden={mode !== "off"}>
           <div className="section-head">
             <div>
               <p className="section-label">OFF · 오프라인</p>
@@ -416,7 +398,7 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
           )}
         </section>
 
-        <section className="section" id="up" hidden>
+        <section className="section" id="up" hidden={mode !== "up"}>
           <div className="section-head">
             <div>
               <p className="section-label">UP · 온라인</p>
