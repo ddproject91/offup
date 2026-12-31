@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { toDatetimeLocalValue, fromDatetimeLocalValue, UP_CATEGORY_LABEL, UP_CATEGORY_OPTIONS, type UpPost } from "@/lib/upPosts";
+import { toDatetimeLocalValue, fromDatetimeLocalValue, UP_CATEGORY_LABEL, UP_CATEGORY_OPTIONS, type UpCategory, type UpPost } from "@/lib/upPosts";
 import ImageField from "@/components/ImageField";
 import { saveUpPostAction, deleteUpPostAction, uploadImageAction, type UpPostInput } from "./actions";
 
@@ -24,6 +24,9 @@ export default function UpPostsEditor({ initialPosts }: { initialPosts: UpPost[]
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<string>("all");
+
+  const filteredPosts = filter === "all" ? posts : posts.filter((p) => p.category === filter);
 
   function startEdit(p: UpPost) {
     setEditingId(p.id);
@@ -140,10 +143,18 @@ export default function UpPostsEditor({ initialPosts }: { initialPosts: UpPost[]
         </div>
       </div>
 
-      <h2 className="list-title">전체 UP 소식 ({posts.length})</h2>
+      <h2 className="list-title">{filter === "all" ? "전체 UP 소식" : UP_CATEGORY_LABEL[filter as UpCategory]} ({filteredPosts.length})</h2>
+      <div className="filter-tabs">
+        <button type="button" className={filter === "all" ? "filter-tab on" : "filter-tab"} onClick={() => setFilter("all")}>전체</button>
+        {UP_CATEGORY_OPTIONS.map((o) => (
+          <button key={o.value} type="button" className={filter === o.value ? "filter-tab on" : "filter-tab"} onClick={() => setFilter(o.value)}>
+            {o.label}
+          </button>
+        ))}
+      </div>
       <div className="event-list">
-        {posts.length === 0 && <p className="empty">등록된 소식이 없어요.</p>}
-        {posts.map((p) => (
+        {filteredPosts.length === 0 && <p className="empty">등록된 소식이 없어요.</p>}
+        {filteredPosts.map((p) => (
           <div key={p.id} className="event-row">
             {p.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element

@@ -24,6 +24,10 @@ export default function StoresEditor({ initialStores }: { initialStores: NewStor
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [filter, setFilter] = useState<string>("all");
+
+  const categories = Array.from(new Set(stores.map((s) => s.category).filter((c): c is string => Boolean(c))));
+  const filteredStores = filter === "all" ? stores : stores.filter((s) => s.category === filter);
 
   function startEdit(s: NewStoreRow) {
     setEditingId(s.id);
@@ -140,10 +144,20 @@ export default function StoresEditor({ initialStores }: { initialStores: NewStor
         </div>
       </div>
 
-      <h2 className="list-title">전체 매장 ({stores.length})</h2>
+      <h2 className="list-title">{filter === "all" ? "전체 매장" : filter} ({filteredStores.length})</h2>
+      {categories.length > 0 && (
+        <div className="filter-tabs">
+          <button type="button" className={filter === "all" ? "filter-tab on" : "filter-tab"} onClick={() => setFilter("all")}>전체</button>
+          {categories.map((c) => (
+            <button key={c} type="button" className={filter === c ? "filter-tab on" : "filter-tab"} onClick={() => setFilter(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="event-list">
-        {stores.length === 0 && <p className="empty">등록된 매장이 없어요.</p>}
-        {stores.map((s) => (
+        {filteredStores.length === 0 && <p className="empty">등록된 매장이 없어요.</p>}
+        {filteredStores.map((s) => (
           <div key={s.id} className="event-row">
             <div className="event-thumb">
               {s.image_url ? (

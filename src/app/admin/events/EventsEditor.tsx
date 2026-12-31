@@ -29,6 +29,9 @@ export default function EventsEditor({ initialEvents }: { initialEvents: EventRo
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<string>("all");
+
+  const filteredEvents = filter === "all" ? events : events.filter((e) => e.category === filter);
 
   function startEdit(ev: EventRow) {
     setEditingId(ev.id);
@@ -167,10 +170,18 @@ export default function EventsEditor({ initialEvents }: { initialEvents: EventRo
         </div>
       </div>
 
-      <h2 className="list-title">전체 행사 ({events.length})</h2>
+      <h2 className="list-title">{filter === "all" ? "전체 행사" : CATEGORY_LABEL[filter as EventRow["category"]]} ({filteredEvents.length})</h2>
+      <div className="filter-tabs">
+        <button type="button" className={filter === "all" ? "filter-tab on" : "filter-tab"} onClick={() => setFilter("all")}>전체</button>
+        {CATEGORY_OPTIONS.map((o) => (
+          <button key={o.value} type="button" className={filter === o.value ? "filter-tab on" : "filter-tab"} onClick={() => setFilter(o.value)}>
+            {o.label}
+          </button>
+        ))}
+      </div>
       <div className="event-list">
-        {events.length === 0 && <p className="empty">등록된 행사가 없어요.</p>}
-        {events.map((ev) => (
+        {filteredEvents.length === 0 && <p className="empty">등록된 행사가 없어요.</p>}
+        {filteredEvents.map((ev) => (
           <div key={ev.id} className="event-row">
             <div className="event-thumb">
               {ev.image_url ? (
