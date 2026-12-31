@@ -18,13 +18,15 @@ const EMPTY: UpPostInput = {
   published: true,
 };
 
-export default function UpPostsEditor({ initialPosts }: { initialPosts: UpPost[] }) {
+export default function UpPostsEditor({ initialPosts, initialFilter = "all" }: { initialPosts: UpPost[]; initialFilter?: string }) {
   const [posts, setPosts] = useState<UpPost[]>(initialPosts);
-  const [form, setForm] = useState<UpPostInput>(EMPTY);
+  const [form, setForm] = useState<UpPostInput>(
+    initialFilter !== "all" ? { ...EMPTY, category: initialFilter } : EMPTY,
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<string>("all");
+  const [filter, setFilter] = useState<string>(initialFilter);
 
   const filteredPosts = filter === "all" ? posts : posts.filter((p) => p.category === filter);
 
@@ -48,7 +50,7 @@ export default function UpPostsEditor({ initialPosts }: { initialPosts: UpPost[]
 
   function resetForm() {
     setEditingId(null);
-    setForm(EMPTY);
+    setForm(initialFilter !== "all" ? { ...EMPTY, category: initialFilter } : EMPTY);
     setSaveError(null);
   }
 

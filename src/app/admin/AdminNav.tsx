@@ -1,6 +1,6 @@
 import { logoutAction } from "./login/actions";
 
-type AdminPage = "events" | "stores" | "customers" | "up";
+export type AdminPage = "events" | "stores" | "customers" | "up" | "up-brand_sale" | "up-timesale" | "up-groupbuy";
 
 const OFF_PAGES: { key: AdminPage; label: string; href: string }[] = [
   { key: "events", label: "행사 관리", href: "/admin/events" },
@@ -9,7 +9,10 @@ const OFF_PAGES: { key: AdminPage; label: string; href: string }[] = [
 ];
 
 const UP_PAGES: { key: AdminPage; label: string; href: string }[] = [
-  { key: "up", label: "UP 소식 관리", href: "/admin/up" },
+  { key: "up", label: "소식 관리", href: "/admin/up" },
+  { key: "up-brand_sale", label: "온라인 브랜드 세일", href: "/admin/up?category=brand_sale" },
+  { key: "up-timesale", label: "타임특가", href: "/admin/up?category=timesale" },
+  { key: "up-groupbuy", label: "공동구매", href: "/admin/up?category=groupbuy" },
 ];
 
 export default function AdminNav({ active }: { active: AdminPage }) {
