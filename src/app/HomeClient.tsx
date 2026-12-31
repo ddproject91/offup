@@ -5,12 +5,14 @@ import Link from "next/link";
 import Icons from "@/components/Icons";
 import Nav from "@/components/Nav";
 import EventCard from "@/components/EventCard";
+import UpPostCard from "@/components/UpPostCard";
 import FavoriteButton from "@/components/favorites/FavoriteButton";
+import Countdown from "@/components/Countdown";
 import {
   CATEGORY_LABEL, CATEGORY_OPTIONS, fmtPeriod, fmtLocation, ddayInfo, posterClassFor, parseHashtags,
   type EventRow,
 } from "@/lib/events";
-import { fmtPostDate, fmtPeriodRange, type UpPost } from "@/lib/upPosts";
+import { UP_CATEGORY_OPTIONS, type UpPost } from "@/lib/upPosts";
 
 const CAL_DOW = ["월", "화", "수", "목", "금", "토", "일"];
 
@@ -42,33 +44,6 @@ function buildCalendarGrid(year: number, month: number): CalCell[] {
     cells.push({ date: d, day: d.getDate(), out: true });
   }
   return cells;
-}
-
-function Countdown({ target }: { target: string }) {
-  const [remainingMs, setRemainingMs] = useState<number | null>(null);
-
-  useEffect(() => {
-    const end = new Date(target).getTime();
-    const tick = () => setRemainingMs(end - Date.now());
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, [target]);
-
-  if (remainingMs === null) return null;
-  if (remainingMs <= 0) return <span className="countdown ended num">종료</span>;
-
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const totalSec = Math.floor(remainingMs / 1000);
-  const days = Math.floor(totalSec / 86400);
-  const hours = Math.floor((totalSec % 86400) / 3600);
-  const minutes = Math.floor((totalSec % 3600) / 60);
-  const seconds = totalSec % 60;
-  const text = days > 0
-    ? `${days}일 ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
-    : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-
-  return <span className="countdown num">{text} 남음</span>;
 }
 
 /**
@@ -243,6 +218,12 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
       .map((o) => ({ ...o, items: live.filter((x) => x.ev.category === o.value) }))
       .filter((s) => s.items.length > 0);
   }, [live]);
+
+  const upSections = useMemo(() => {
+    return UP_CATEGORY_OPTIONS
+      .map((o) => ({ ...o, items: upPosts.filter((p) => p.category === o.value) }))
+      .filter((s) => s.items.length > 0);
+  }, [upPosts]);
 
   const [mode, setMode] = useState<"off" | "up">("off");
 
@@ -465,40 +446,24 @@ export default function HomeClient({ events, upPosts }: { events: EventRow[]; up
             </div>
           )}
 
-          <div className="timesale">
-            <div className="up-subhead" style={{ marginTop: 0 }}>
-              <h3>UP 소식</h3>
-            </div>
-            <div className="news-list">
-              {upPosts.map((p) => (
-                <div key={p.id} className="news-item">
-                  {p.image_url && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.image_url} alt="" className="news-thumb" />
-                  )}
-                  {!p.image_url && <span className="date num">{fmtPostDate(p.post_date)}</span>}
-                  {p.tag && <span className="ntag">{p.tag}</span>}
-                  <div className="news-body">
-                    <span className="headline">
-                      {p.link_url ? (
-                        <a href={p.link_url} target="_blank" rel="noopener noreferrer">{p.title}</a>
-                      ) : (
-                        p.title
-                      )}
-                    </span>
-                    {(p.starts_at || p.ends_at) && (
-                      <p className="news-desc">{fmtPeriodRange(p.starts_at, p.ends_at)}</p>
-                    )}
-                    {p.description && <p className="news-desc">{p.description}</p>}
+          {upSections.length === 0 ? (
+            <p className="feed-empty">아직 등록된 UP 소식이 없어요 — 곧 채워질 예정이에요.</p>
+          ) : (
+            <div className="cat-sections">
+              {upSections.map((section, sectionIdx) => (
+                <div key={section.value} className="cat-section">
+                  <div className="cat-section-head">
+                    <h3>{section.label}</h3>
                   </div>
-                  {p.ends_at && <Countdown target={p.ends_at} />}
+                  <div className="cat-row">
+                    {section.items.slice(0, 8).map((p, i) => (
+                      <UpPostCard key={p.id} post={p} posterClass={posterClassFor(sectionIdx * 8 + i)} />
+                    ))}
+                  </div>
                 </div>
               ))}
-              {upPosts.length === 0 && (
-                <p className="feed-empty">아직 등록된 UP 소식이 없어요.</p>
-              )}
             </div>
-          </div>
+          )}
         </section>
 
         <section className="section" id="alerts">

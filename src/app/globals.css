@@ -266,7 +266,7 @@ button { font: inherit; }
 .card-image { aspect-ratio: 4 / 3; }
 .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
 .card-badges { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
-.card-badges-left { display: flex; gap: 6px; }
+.card-badges-left { display: flex; gap: 6px; flex-wrap: wrap; }
 .fav-btn {
   display: flex; align-items: center; justify-content: center; flex: none;
   width: 26px; height: 26px; border-radius: 50%; border: none; background: transparent;
@@ -279,11 +279,17 @@ button { font: inherit; }
 .card-cat-badge {
   font-family: var(--font-data); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase;
   font-weight: 700; color: var(--text-soft); background: var(--surface-2); padding: 3px 8px; border-radius: 999px;
+  white-space: nowrap;
 }
 .card-dday-badge {
   font-family: var(--font-data); font-size: 10px; font-weight: 700; color: var(--ink-on-bright);
-  background: var(--spark); padding: 3px 8px; border-radius: 999px;
+  background: var(--spark); padding: 3px 8px; border-radius: 999px; white-space: nowrap;
 }
+.card-badges .countdown {
+  font-family: var(--font-data); font-size: 10px; font-weight: 700; color: var(--ink-on-bright);
+  background: var(--spark); padding: 3px 8px; border-radius: 999px; flex: none;
+}
+.card-badges .countdown.ended { background: var(--surface-2); color: var(--text-faint); }
 .card-period { font-family: var(--font-data); font-size: 11px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .card-body h3 { font-size: 15.5px; line-height: 1.35; }
 .card-meta { font-size: 12px; color: var(--text-soft); }
@@ -361,35 +367,6 @@ a.notif:hover { border-color: var(--text-soft); }
 .notif-body .title { font-size: 13px; font-weight: 900; margin-top: 2px; }
 .notif-body .desc { font-size: 12px; color: var(--text-soft); margin-top: 3px; line-height: 1.45; }
 @media (max-width: 860px) { .alerts-grid { grid-template-columns: 1fr; } .phone { max-width: 320px; } }
-
-/* ---------- time sale ---------- */
-.timesale { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 36px; }
-.timesale .section-label { color: var(--accent-deep); }
-.timesale .lede { font-size: 13.5px; color: var(--text-soft); max-width: 52ch; margin-top: 6px; }
-/* ---------- up subsections ---------- */
-.up-subhead { display: flex; align-items: baseline; justify-content: space-between; margin: 36px 0 16px; }
-.up-subhead:first-of-type { margin-top: 26px; }
-.up-subhead h3 { font-size: 17px; }
-
-.news-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-.news-item { display: flex; gap: 16px; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid var(--line); }
-.news-item .date { font-family: var(--font-data); font-size: 11px; color: var(--text-faint); flex: none; width: 56px; padding-top: 1px; }
-.news-item .ntag {
-  font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; flex: none;
-  background: var(--surface-2); color: var(--text-soft);
-}
-.news-item .news-thumb { width: 52px; height: 52px; flex: none; border-radius: 10px; object-fit: cover; }
-.news-item .news-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.news-item .headline { font-size: 13.5px; font-weight: 700; }
-.news-item .headline a { color: inherit; text-decoration: none; }
-.news-item .headline a:hover { text-decoration: underline; }
-.news-desc { font-size: 12px; font-weight: 400; color: var(--text-soft); margin: 0; }
-.news-item .countdown {
-  flex: none; font-family: var(--font-data); font-size: 11px; font-weight: 700;
-  color: var(--ink-on-bright); background: var(--spark); padding: 4px 9px; border-radius: 999px;
-}
-.news-item .countdown.ended { background: var(--surface-2); color: var(--text-faint); }
-@media (max-width: 640px) { .news-item { flex-wrap: wrap; } .news-item .date { width: auto; } }
 
 /* ---------- cta footer ---------- */
 .cta-footer {

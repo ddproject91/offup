@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { assertAdmin } from "@/lib/adminAuth";
+import { UP_CATEGORY_OPTIONS } from "@/lib/upPosts";
+
+const VALID_UP_CATEGORIES = new Set<string>(UP_CATEGORY_OPTIONS.map((o) => o.value));
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -32,6 +35,7 @@ export async function uploadImageAction(formData: FormData) {
 export interface UpPostInput {
   id?: string;
   title: string;
+  category: string;
   tag: string;
   description: string;
   link_url: string;
@@ -47,9 +51,11 @@ export async function saveUpPostAction(input: UpPostInput) {
   const supabase = getSupabaseAdmin();
   if (!supabase) return { ok: false as const, error: "Supabase가 설정되지 않았습니다." };
   if (!input.title.trim()) return { ok: false as const, error: "제목을 입력해주세요." };
+  if (!VALID_UP_CATEGORIES.has(input.category)) return { ok: false as const, error: "카테고리를 선택해주세요." };
 
   const row = {
     title: input.title.trim(),
+    category: input.category,
     tag: input.tag || null,
     description: input.description || null,
     link_url: input.link_url || null,

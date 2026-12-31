@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { toDatetimeLocalValue, fromDatetimeLocalValue, type UpPost } from "@/lib/upPosts";
+import { toDatetimeLocalValue, fromDatetimeLocalValue, UP_CATEGORY_LABEL, UP_CATEGORY_OPTIONS, type UpPost } from "@/lib/upPosts";
 import ImageField from "@/components/ImageField";
 import { saveUpPostAction, deleteUpPostAction, uploadImageAction, type UpPostInput } from "./actions";
 
 const EMPTY: UpPostInput = {
   title: "",
+  category: UP_CATEGORY_OPTIONS[0].value,
   tag: "",
   description: "",
   link_url: "",
@@ -29,6 +30,7 @@ export default function UpPostsEditor({ initialPosts }: { initialPosts: UpPost[]
     setForm({
       id: p.id,
       title: p.title,
+      category: p.category ?? UP_CATEGORY_OPTIONS[0].value,
       tag: p.tag ?? "",
       description: p.description ?? "",
       link_url: p.link_url ?? "",
@@ -83,6 +85,14 @@ export default function UpPostsEditor({ initialPosts }: { initialPosts: UpPost[]
           <label className="field">
             <span className="field-label">제목 *</span>
             <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          </label>
+          <label className="field">
+            <span className="field-label">카테고리 *</span>
+            <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+              {UP_CATEGORY_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
           </label>
           <label className="field">
             <span className="field-label">태그</span>
@@ -144,7 +154,7 @@ export default function UpPostsEditor({ initialPosts }: { initialPosts: UpPost[]
                 {p.title} {!p.published && <span className="badge-hidden">비공개</span>}
               </p>
               <p className="event-meta">
-                {p.tag || "태그 없음"} · {p.post_date ?? "-"}
+                {p.category ? UP_CATEGORY_LABEL[p.category] : "카테고리 없음"} · {p.tag || "태그 없음"} · {p.post_date ?? "-"}
                 {p.ends_at ? ` · ~${new Date(p.ends_at).toLocaleString("ko-KR")}` : ""}
               </p>
             </div>
@@ -162,8 +172,8 @@ export default function UpPostsEditor({ initialPosts }: { initialPosts: UpPost[]
         .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
         .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
         .field-label { font-size: 12px; font-weight: 700; color: #5B5D61; }
-        .field input, .field textarea { border: 1px solid #E1E1DD; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; font-family: inherit; outline: none; }
-        .field input:focus, .field textarea:focus { border-color: #FF4A2B; }
+        .field input, .field textarea, .field select { border: 1px solid #E1E1DD; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; font-family: inherit; outline: none; background: #fff; }
+        .field input:focus, .field textarea:focus, .field select:focus { border-color: #FF4A2B; }
         .field-error { color: #E8380F; font-size: 12px; margin: 4px 0 0; }
         .checkbox-field { flex-direction: row; align-items: center; gap: 8px; }
         .image-row { display: flex; gap: 8px; }
