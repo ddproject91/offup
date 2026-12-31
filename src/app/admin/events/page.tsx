@@ -27,7 +27,6 @@ export default async function AdminEventsPage() {
         <div>
           <h1>OFF UP 행사 관리</h1>
           <div className="admin-nav-links">
-            <a className="admin-nav-link" href="/admin/up">UP 소식 관리로 →</a>
             <a className="admin-nav-link" href="/admin/stores">신규 매장 관리로 →</a>
           </div>
         </div>
